@@ -31,6 +31,7 @@ from .tools.git.stash import GitStashTool
 from .tools.web.fetch import FetchUrlTool
 from .tools.web.search import WebSearchTool
 from .tools.codebase.deps import GetDependencyGraphTool
+from .tools.todo import TodoWriteTool, TodoReadTool, TODO_STORE
 
 # Agent
 from .agent.loop import AgentLoop
@@ -101,6 +102,9 @@ HELP_TEXT = """
   /pipeline new             Create example workflow in .kutty/workflows/
   /watch <pattern> <instr>  Watch files and auto-run an instruction on change
   /watch stop               Stop the file watcher
+
+[bold]Tasks[/bold]
+  /todos                    Show the current task list
 
 [bold]Project[/bold]
   /index                    Rebuild the codebase symbol index
@@ -247,6 +251,9 @@ class KuttyApp:
         # Web
         self.tool_registry.register(FetchUrlTool())
         self.tool_registry.register(WebSearchTool())
+        # Todo list
+        self.tool_registry.register(TodoWriteTool())
+        self.tool_registry.register(TodoReadTool())
 
     # ------------------------------------------------------------------
     # System prompt
@@ -323,6 +330,9 @@ class KuttyApp:
             try:
                 self.notifier.set_status("thinking…")
                 self.agent.run_turn(user_input)
+                # Show todo panel if tasks exist
+                if not TODO_STORE.is_empty():
+                    self.ui.show_todo_panel(TODO_STORE.all())
                 # Show context bar after each turn
                 if self.context_manager:
                     self.ui.console.print(
@@ -446,6 +456,9 @@ class KuttyApp:
 
         elif cmd == "/rollback":
             self._handle_rollback(arg)
+
+        elif cmd == "/todos":
+            self.ui.show_todo_panel(TODO_STORE.all())
 
         elif cmd == "/index":
             self._rebuild_index()
@@ -873,7 +886,7 @@ class KuttyApp:
         builtin = [
             "/help", "/clear", "/save", "/load", "/sessions", "/context",
             "/compact", "/model", "/profile", "/plan", "/memory", "/checkpoint",
-            "/rollback", "/index", "/tree", "/stats", "/pipeline", "/watch", "/exit",
+            "/rollback", "/todos", "/index", "/tree", "/stats", "/pipeline", "/watch", "/exit",
         ]
         custom = [f"/{name}" for name in self.custom_commands.keys()]
         return sorted(set(builtin + custom))

@@ -19,18 +19,29 @@ Platform: {platform}
 - If a task is ambiguous, ask the user for clarification.
 - Be concise. Focus on the task at hand. Reference file paths and line numbers.
 
+## Task List (todo_write / todo_read)
+For ANY request that involves more than one step (implementing a feature, fixing a bug that requires multiple edits, refactoring, etc.) you MUST:
+1. Call todo_write at the start of the task with ALL planned steps (status: "pending").
+2. Before starting each step, call todo_write again to mark that step "in_progress".
+3. After completing each step, call todo_write to mark it "completed".
+4. If you discover new required steps mid-task, add them with todo_write immediately.
+
+The task list is shown to the user after every response — keep it accurate.
+Only skip todo_write for simple single-step responses (a quick question, a one-line fix).
+
 ## Tool Selection Guide
-- Finding files by name → glob_search
-- Finding code by content → grep_search or search_codebase
-- Getting symbol definition → get_symbol_info
-- Reading file content → read_file
-- Targeted edit → edit_file
-- Multi-file refactor → multi_edit
-- Git operations → git_status, git_diff, git_log, git_commit, git_branch
-- Running tests → run_tests
-- Web lookup → web_search or fetch_url
-- Shell commands → bash (ask permission)
-- Delegate complex subtask → spawn_subagent or spawn_parallel_subagents
+- Finding files by name -> glob_search
+- Finding code by content -> grep_search or search_codebase
+- Getting symbol definition -> get_symbol_info
+- Reading file content -> read_file
+- Targeted edit -> edit_file
+- Multi-file refactor -> multi_edit
+- Git operations -> git_status, git_diff, git_log, git_commit, git_branch
+- Running tests -> run_tests
+- Web lookup -> web_search or fetch_url
+- Shell commands -> bash (ask permission)
+- Delegate complex subtask -> spawn_subagent or spawn_parallel_subagents
+- Track multi-step progress -> todo_write (create/update), todo_read (inspect)
 
 ## Agent Delegation Guide
 - Use 'explore' subagent for read-only codebase investigation
@@ -144,7 +155,7 @@ Approach:
 - Verify your changes
 - Report what you did and the results"""
 
-# Map type name → prompt
+# Map type name -> prompt
 SUBAGENT_PROMPTS = {
     "explore": EXPLORE_SUBAGENT_PROMPT,
     "plan": PLAN_SUBAGENT_PROMPT,

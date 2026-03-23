@@ -32,6 +32,12 @@ kutty> @src/auth.py what's wrong with this function?
 - **Worktree isolation** — risky changes in a sandboxed git worktree
 - **YAML pipelines** — multi-step agent workflows in `.kutty/workflows/`
 
+### Task Lists
+- **Auto task list** — for any multi-step request, Claude automatically creates a structured task list using `todo_write`, shown as a live panel after every response
+- **Live status updates** — tasks are marked `in_progress` as Claude starts them and `completed` when done
+- **`/todos`** — view the current task list at any time
+- Priority levels: `high` / `medium` / `low` with colour coding
+
 ### Developer Workflow
 - **Hooks system** — auto-format/lint after file writes via `.kutty/hooks.yaml`
 - **Custom commands** — `/your-command` from `.kutty/commands/your-command.md`
@@ -100,6 +106,11 @@ kutty> @src/models/user.py refactor this to use dataclasses
 ---
 
 ## Commands Reference
+
+### Tasks
+| Command | Description |
+|---------|-------------|
+| `/todos` | Show the current task list with status and priority |
 
 ### Session
 | Command | Description |
@@ -199,6 +210,12 @@ kutty> @src/models/user.py refactor this to use dataclasses
 |------|-----------|-------------|
 | `web_search` | SAFE | Search the web |
 | `fetch_url` | SAFE | Fetch and extract readable content from a URL |
+
+### Tasks
+| Tool | Permission | Description |
+|------|-----------|-------------|
+| `todo_write` | SAFE | Create or update the session task list (full list replacement) |
+| `todo_read` | SAFE | Read the current task list |
 
 ### Agents
 | Tool | Permission | Description |

@@ -17,6 +17,7 @@ from pathlib import Path
 from rich.console import Console
 from rich.panel import Panel
 from rich.syntax import Syntax
+from rich.table import Table
 from rich.text import Text
 from rich.theme import Theme
 from rich.tree import Tree
@@ -274,6 +275,61 @@ class TerminalUI:
     # ------------------------------------------------------------------
     # Spinner (context manager)
     # ------------------------------------------------------------------
+
+    # ------------------------------------------------------------------
+    # Todo list display
+    # ------------------------------------------------------------------
+
+    def show_todo_panel(self, items) -> None:
+        """Render the current todo list as a Rich panel with status icons."""
+        if not items:
+            self.console.print("[dim]No tasks in the todo list.[/dim]")
+            return
+
+        table = Table.grid(padding=(0, 1))
+        table.add_column(width=2)   # icon
+        table.add_column(width=4)   # id
+        table.add_column(width=6)   # priority badge
+        table.add_column()          # content
+
+        PRIORITY_STYLE = {"high": "bold red", "medium": "yellow", "low": "dim"}
+        STATUS_ICON = {"completed": "✓", "in_progress": "→", "pending": "○"}
+        STATUS_STYLE = {"completed": "green", "in_progress": "bold cyan", "pending": "dim"}
+
+        for t in items:
+            icon  = STATUS_ICON.get(t.status, "○")
+            style = STATUS_STYLE.get(t.status, "")
+            pstyle = PRIORITY_STYLE.get(t.priority, "")
+            pri_label = f"[{pstyle}]{t.priority[:3].upper()}[/{pstyle}]"
+
+            content_text = Text(t.content, style=style)
+            if t.status == "completed":
+                content_text.stylize("strike")
+
+            table.add_row(
+                Text(icon, style=style),
+                Text(t.id, style="dim"),
+                pri_label,
+                content_text,
+            )
+
+        total   = len(items)
+        done    = sum(1 for t in items if t.status == "completed")
+        in_prog = sum(1 for t in items if t.status == "in_progress")
+
+        subtitle = f"[dim]{done}/{total} done"
+        if in_prog:
+            subtitle += f"  ·  {in_prog} in progress"
+        subtitle += "[/dim]"
+
+        self.console.print(Panel(
+            table,
+            title="[bold cyan]Tasks[/bold cyan]",
+            subtitle=subtitle,
+            border_style="cyan",
+            padding=(0, 1),
+        ))
+        self.console.print()
 
     @contextmanager
     def spinner(self, message: str = "Working…"):
